@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Southern Cone: What today?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Spline+Sans+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap');
+
+:root{
+  --ink:#152128;
+  --paper:#EEF2F1;
+  --card:#FFFFFF;
+  --line:#C9D3D1;
+  --muted:#5C6B6E;
+  --accent:#2E6E7E;
+  --accent-soft:#E3ECEE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Public Sans',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.5;
+}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 80px}
+
+/* header */
+.masthead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:34px}
+.masthead .brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;letter-spacing:.01em}
+.masthead .season{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+.eyebrow{font-family:'Spline Sans Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:12px}
+h1.q{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:640;
+  font-size:clamp(30px,6vw,46px);
+  line-height:1.05;
+  letter-spacing:-.015em;
+  margin-bottom:26px;
+  max-width:600px;
+}
+
+/* screens */
+.screen{display:none;animation:rise .35s ease both}
+.screen.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}}
+
+/* city grid */
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.city{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-left:5px solid var(--c,#333);
+  border-radius:10px;
+  padding:16px 16px 14px;
+  cursor:pointer;
+  text-align:left;
+  font:inherit;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.city:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(21,33,40,.10)}
+.city:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.city .nm{font-family:'Bricolage Grotesque',sans-serif;font-weight:640;font-size:20px;margin-bottom:3px}
+.city .tag{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.city .desc{font-size:13.5px;color:var(--muted)}
+.city .count{display:inline-block;margin-top:10px;font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--c);font-weight:500}
+
+/* moods */
+.moods{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.mood{
+  font:inherit;font-size:15px;font-weight:600;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:999px;
+  padding:11px 20px;
+  cursor:pointer;
+  transition:border-color .12s, background .12s, color .12s;
+}
+.mood:hover{border-color:var(--accent);color:var(--accent)}
+.mood:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mood .em{margin-right:7px}
+.alt-row{display:flex;gap:16px;flex-wrap:wrap}
+.linkbtn{
+  font:inherit;font-size:14px;font-weight:600;
+  background:none;border:none;cursor:pointer;
+  color:var(--accent);text-decoration:underline;text-underline-offset:3px;
+  padding:4px 0;
+}
+.linkbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* results */
+.results-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.results-head .n{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--muted)}
+.acts{display:flex;flex-direction:column;gap:12px}
+.act{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:18px 18px 15px;
+  border-left:5px solid var(--accent);
+}
+.act .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:6px}
+.act h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:640;font-size:19px;line-height:1.15}
+.act .desc{font-size:14.5px;margin-bottom:10px}
+.act .tip{
+  font-family:'Spline Sans Mono',monospace;
+  font-size:12px;line-height:1.55;
+  color:var(--muted);
+  border-top:1px dashed var(--line);
+  padding-top:9px;
+}
+.act .tip::before{content:'» ';color:var(--accent)}
+
+.citynote{
+  background:var(--accent-soft);
+  border-radius:8px;
+  padding:11px 14px;
+  font-family:'Spline Sans Mono',monospace;
+  font-size:12px;color:var(--ink);
+  margin-bottom:18px;
+}
+
+.nav{display:flex;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.back{
+  font:inherit;font-size:13px;font-weight:600;
+  background:none;border:1.5px solid var(--line);border-radius:999px;
+  padding:8px 16px;cursor:pointer;color:var(--ink);
+}
+.back:hover{border-color:var(--ink)}
+.back:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.empty{color:var(--muted);font-size:15px;padding:30px 0}
+footer{margin-top:60px;font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div class="brand">Southern Cone Compass</div>
+    <div class="season">AR + CL · Jul–Aug · winter season</div>
+  </div>
+
+  <!-- SCREEN 1: city -->
+  <section class="screen on" id="s-city">
+    <div class="eyebrow">Step 1 of 2</div>
+    <h1 class="q">Where are you right now?</h1>
+    <div class="cities" id="cityGrid"></div>
+  </section>
+
+  <!-- SCREEN 2: mood -->
+  <section class="screen" id="s-mood">
+    <div class="nav"><button class="back" id="backToCity">&larr; Change city</button></div>
+    <div class="eyebrow" id="moodEyebrow">Step 2 of 2</div>
+    <h1 class="q">What do you feel like today?</h1>
+    <div class="moods" id="moodGrid"></div>
+    <div class="alt-row">
+      <button class="linkbtn" id="btnAll">Show everything here</button>
+      <button class="linkbtn" id="btnSurprise">Surprise me</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: results -->
+  <section class="screen" id="s-results">
+    <div class="nav">
+      <button class="back" id="backToMood">&larr; Different mood</button>
+      <button class="back" id="backToCity2">&larr; Change city</button>
+    </div>
+    <div class="eyebrow" id="resEyebrow"></div>
+    <h1 class="q" id="resTitle"></h1>
+    <div class="citynote" id="cityNote" hidden></div>
+    <div class="results-head"><div class="n" id="resCount"></div></div>
+    <div class="acts" id="actList"></div>
+  </section>
+
+</div>
+
+<script>
+const MOODS = [
+  {id:'food',    label:'Eat & drink',  em:'🍷'},
+  {id:'culture', label:'Culture & shows', em:'🎭'},
+  {id:'outdoors',label:'Outdoors & views', em:'🏔️'},
+  {id:'daytrip', label:'Big day trip', em:'🚌'},
+  {id:'night',   label:'Night out', em:'🌙'},
+  {id:'slow',    label:'Slow / rainy day', em:'☕'},
+  {id:'shop',    label:'Shopping', em:'🛍️'},
+];
+
+const CITIES = {
+  ba: {name:'Buenos Aires', color:'#6B2136', soft:'#F1E2E6',
+    tag:'Tango · steak · fútbol',
+    desc:'Big-city energy, late dinners, Boca on the 29th.',
+    note:'Book Don Julio and any Boca logistics well ahead. Sunday is the day that matters here: San Telmo market and Feria de Mataderos both run on Sundays.'},
+  brc:{name:'Bariloche', color:'#1E5B4F', soft:'#E0ECE8',
+    tag:'Snow · lakes · chocolate',
+    desc:'Peak ski season, alpine food, lake views everywhere.',
+    note:'Gear rental at Escuela Aurelioski: skis/board+boots+poles ~€30/day, helmet €6, full outfit €21, goggles €6, insurance +€12. Buy Catedral lift passes online a few days ahead, prices rise at the window.'},
+  mdz:{name:'Mendoza', color:'#A85A1C', soft:'#F4E7DA',
+    tag:'Malbec · Andes · asado',
+    desc:'Wine country at the foot of the Andes.',
+    note:'Wineries need reservations, even for tastings. Uco Valley is a full-day commitment with a driver; Maipú works by bike from the city.'},
+  scl:{name:'Santiago', color:'#9C3B2E', soft:'#F2E2DF',
+    tag:'Barrios · museums · ski access',
+    desc:'Neighborhood-hopping with the Andes as backdrop.',
+    note:'Fee-free cash at Scotiabank ATMs (your note). Smog clears after rain, so save Sky Costanera or San Cristóbal for a post-rain day.'},
+  pnt:{name:'Puerto Natales', color:'#2E6E7E', soft:'#E1EDF0',
+    tag:'Torres del Paine gateway',
+    desc:'Base camp for the park. About 8h of daylight in July.',
+    note:'Winter rule in Torres del Paine: most trails beyond the viewpoints require a certified guide, and the W trek is effectively closed. Book guided hikes before you arrive, spots are limited.'},
+  clf:{name:'El Calafate', color:'#4E3A78', soft:'#E8E3F2',
+    tag:'Perito Moreno glacier',
+    desc:'Glacier country. The boardwalks stay open all winter.',
+    note:'Perito Moreno park entry is often cash-only, bring pesos. Winter perk: almost no crowds at the boardwalks. Ice trekking availability is seasonal, confirm with Hielo y Aventura before counting on it.'},
+};
+
+// moods: food, culture, outdoors, daytrip, night, slow, shop
+const ACTS = [
+// ---------- BUENOS AIRES ----------
+{c:'ba',t:'Tango show at El Viejo Almacén',m:['night','culture'],s:'list',
+ d:'The historic pick (open since 1969) over the flashier hotel productions. Dinner and show combos run late, in true porteño style.',
+ p:'Book the show-only option and eat elsewhere if you want a better dinner for the money.'},
+{c:'ba',t:'Boca Juniors match, July 29',m:['culture','night'],s:'list',
+ d:'La Bombonera is one of the loudest grounds in world football. Worth planning the whole day around.',
+ p:'~€86 on Viagogo. Arrive 2h early, take an organized transfer or radio taxi, no club colors of other teams, phone in front pocket.'},
+{c:'ba',t:'San Telmo Sunday market',m:['culture','shop','slow'],s:'list',
+ d:'Antiques, street tango and crafts along Calle Defensa, ending at Plaza Dorrego.',
+ p:'Go before 11am for space to move. Classic pickpocket territory, keep bags in front.'},
+{c:'ba',t:'Recoleta Cemetery',m:['culture'],s:'list',
+ d:'A city of marble mausoleums. Evita is here, but the architecture is the real draw.',
+ p:'Foreigners pay entry now. Morning light is best for photos, pair with a café on Av. Alvear.'},
+{c:'ba',t:'El Ateneo Grand Splendid',m:['slow','culture','shop'],s:'list',
+ d:'A 1919 theatre turned bookstore. Coffee on the old stage.',
+ p:'Free to wander, 20 to 40 min is enough. Good rainy-day pairing with Café Tortoni.'},
+{c:'ba',t:'Jardín Botánico Carlos Thays',m:['slow','outdoors'],s:'list',
+ d:'Quiet green pocket in Palermo, free entry, resident cats.',
+ p:'Combine with the Japanese Garden and Rosedal nearby for a full slow morning.'},
+{c:'ba',t:'Performance at Teatro Colón',m:['night','culture','slow'],s:'list',
+ d:'One of the great opera houses of the world, acoustics included.',
+ p:'No show that fits? The daily guided tour (English slots) is genuinely worth it.'},
+{c:'ba',t:'Asado experience',m:['food','culture'],s:'list',
+ d:'Learn the fire, the cuts and the rhythm of a real asado rather than just ordering one.',
+ p:'The Argentine Experience or a closed-door parrilla class. Book 3+ days ahead.'},
+{c:'ba',t:'Chori (Palermo)',m:['food'],s:'list',
+ d:'Street-food choripán done properly, with salsa criolla and chimichurri.',
+ p:'Cheap, fast, stands in Palermo Soho. Good pre-shopping fuel.'},
+{c:'ba',t:'Stain Coffee',m:['food','slow'],s:'list',
+ d:'Your honey butter toast, coffee and matcha stop.',
+ p:'Specialty coffee scene clusters in Palermo, so this slots into any Palermo day.'},
+{c:'ba',t:'El Preferido de Palermo',m:['food'],s:'list',
+ d:'Classic pink-corner bodegón revived by the Don Julio team. The milanesa and house charcuterie are the moves.',
+ p:'Easier to book than Don Julio. Lunch is calmer than dinner.'},
+{c:'ba',t:'NIMES leather store',m:['shop'],s:'list',
+ d:'Your leather stop. Argentine leather is the classic purchase here.',
+ p:'Compare with Calle Murillo (the leather district) if you want more options and haggling room.'},
+{c:'ba',t:'Day trip to Montevideo',m:['daytrip'],s:'list',
+ d:'BUE 7:30 out, back 22:15. A full Uruguayan capital day: Ciudad Vieja, Mercado del Puerto, the rambla.',
+ p:'~€120 pp. Compare against Colonia (below): half the price, less transit, arguably more charming.'},
+{c:'ba',t:'Parrilla night: Don Julio or La Cabrera',m:['food','night'],s:'new',
+ d:'The gap in your list: one proper destination steakhouse. Don Julio is the benchmark, La Cabrera the generous fallback.',
+ p:'Don Julio: reserve weeks ahead, or queue before opening and they pour free sparkling while you wait.'},
+{c:'ba',t:'Heladería run: Rapa Nui or Cadore',m:['food','slow'],s:'new',
+ d:'Argentine ice cream is its own institution. Dulce de leche granizado is the benchmark flavor.',
+ p:'Rapa Nui also fixes chocolate gifts if Bariloche shopping falls through.'},
+{c:'ba',t:'Milonga night (La Viruta, Salón Canning)',m:['night','culture'],s:'new',
+ d:'Watch locals actually dance tango instead of a staged show, or take the beginner class first.',
+ p:'Classes start ~8pm, real dancing from 11pm. A few euros entry. Very different energy from a dinner show.'},
+{c:'ba',t:'Florería Atlántico',m:['night'],s:'new',
+ d:'Speakeasy behind a working flower shop in Retiro, regular on the World\u2019s 50 Best Bars list.',
+ p:'Go early (7 to 8pm) or expect a wait. Gin and seafood focus.'},
+{c:'ba',t:'Café Tortoni',m:['slow','culture','food'],s:'new',
+ d:'Buenos Aires\u2019 oldest café (1858), all marble, mirrors and history. Tourist-heavy but earns it.',
+ p:'Churros with hot chocolate. Queue moves fast, mornings are calmest.'},
+{c:'ba',t:'MALBA',m:['culture','slow'],s:'new',
+ d:'Latin American art from Frida Kahlo to Berni in a bright modern building. Your best rainy-day card.',
+ p:'Closed Tuesdays. 1.5 to 2h. Wednesday is discount day.'},
+{c:'ba',t:'Palermo Soho boutiques + street art',m:['shop','slow'],s:'new',
+ d:'Independent Argentine designers around Plaza Serrano, murals on every second wall.',
+ p:'Weekday afternoons for shopping, weekends for the plaza market. Pair with Stain and Chori.'},
+{c:'ba',t:'Puerto Madero + Reserva Ecológica',m:['outdoors','slow'],s:'new',
+ d:'Waterfront walk over Puente de la Mujer into a surprisingly wild riverside reserve with herons and hornero birds.',
+ p:'Free. Good birdwatching for minimal effort. Reserve closes Mondays.'},
+{c:'ba',t:'Tigre Delta day trip',m:['daytrip','outdoors'],s:'new',
+ d:'One hour by train to a river delta of stilt houses and boat buses. The low-cost day-trip alternative you did not list.',
+ p:'Train from Retiro is under €1. Take the Paraná Delta commuter boat rather than the tourist catamaran.'},
+{c:'ba',t:'Colonia del Sacramento (Uruguay)',m:['daytrip','culture'],s:'new',
+ d:'UNESCO cobblestone old town, 1h15 by ferry. Same passport stamp as Montevideo for roughly half the cost and transit time.',
+ p:'Buquebus or Colonia Express, book a week out for the cheap fares. Half a day is enough, so a late return works.'},
+{c:'ba',t:'Feria de Mataderos',m:['culture','food'],s:'new',
+ d:'Gaucho fair on the city\u2019s edge: folk dancing, horsemanship, regional food stalls. The least touristy Sunday option.',
+ p:'Sundays only, confirm the winter schedule before going (sometimes moves or pauses in July).'},
+{c:'ba',t:'Pizza porteña at Güerrín + Av. Corrientes',m:['food','night'],s:'new',
+ d:'Buenos Aires pizza is its own genre: thick, cheese-heavy, eaten standing at the mostrador since 1932.',
+ p:'Order fainá on the side. Corrientes at night, with its bookshops and theatres, is the walk to pair with it.'},
+{c:'ba',t:'Plaza de Mayo + Casa Rosada',m:['culture'],s:'new',
+ d:'The country\u2019s political stage: the pink presidential palace, the Cabildo, the Madres marches every Thursday.',
+ p:'Free Casa Rosada tours on weekends, register online. 1h loop, combine with San Telmo.'},
+
+// ---------- BARILOCHE ----------
+{c:'brc',t:'Ski day at Cerro Catedral',m:['outdoors'],s:'list',
+ d:'The biggest ski area in South America, in season exactly when you are there.',
+ p:'Rent in town at Aurelioski (~€30 gear, €21 outfit, €6 helmet). Weekdays are noticeably emptier than weekends.'},
+{c:'brc',t:'Llao Llao Municipal Park',m:['outdoors','slow'],s:'list',
+ d:'Flat, easy forest and lakeshore trails 20km from town. Your recovery-day walk.',
+ p:'Bus 20 to the end of the line. The three short circuits (Arrayanes, mirador, beach) combine into ~2h.'},
+{c:'brc',t:'Refugio Frey winter hike',m:['outdoors'],s:'list',
+ d:'The serious one: a mountain hut under granite spires on Cerro Catedral, open year-round.',
+ p:'Winter gear mandatory, guide strongly advised in July. 4h up. Check avalanche conditions with Club Andino first.'},
+{c:'brc',t:'Cerro Otto',m:['outdoors','slow'],s:'list',
+ d:'Forest trails and snowshoeing, plus a revolving café at the summit if legs give out.',
+ p:'The gondola from town is the lazy option. Snowshoe rental available at the top.'},
+{c:'brc',t:'Chocolate crawl: Mamuschka + Rapa Nui',m:['food','shop'],s:'list',
+ d:'Bariloche is Argentina\u2019s chocolate capital, and Mitre street is one long tasting.',
+ p:'Mamuschka for gifts, Rapa Nui for the chocolate-covered calafate berries and hot chocolate.'},
+{c:'brc',t:'Tea at Casa de Té Blend',m:['food','slow'],s:'list',
+ d:'Your afternoon-tea stop, in the Alpine tearoom tradition the area is known for.',
+ p:'Alternative with a view: full tea service at the Llao Llao Hotel overlooking the lake, book ahead.'},
+{c:'brc',t:'Circuito Chico',m:['daytrip','outdoors'],s:'new',
+ d:'The 60km lake-and-forest loop that holds most of Bariloche\u2019s postcard views. The biggest gap in your list.',
+ p:'Rental car or bus 20 + walking. Stops: Puerto Pañuelo, Capilla San Eduardo, Bahía López, Punto Panorámico.'},
+{c:'brc',t:'Cerro Campanario chairlift',m:['outdoors','slow'],s:'new',
+ d:'Seven minutes up to what National Geographic rated among the best views in the world: lakes in every direction.',
+ p:'On the Circuito Chico route, so do them together. Go on a clear morning, café at the top.'},
+{c:'brc',t:'Colonia Suiza + curanto',m:['food','daytrip'],s:'new',
+ d:'Swiss-settler hamlet where curanto (meat and vegetables cooked under hot stones in the ground) is unearthed for lunch.',
+ p:'Curanto only Wednesdays and Sundays, ~12:30. Craft market same days.'},
+{c:'brc',t:'Boat to Isla Victoria + Arrayanes forest',m:['daytrip'],s:'new',
+ d:'Catamaran across Nahuel Huapi to a cinnamon-barked myrtle forest that supposedly inspired Bambi\u2019s woods.',
+ p:'Departs Puerto Pañuelo. Half or full day, runs through winter, dress for the deck.'},
+{c:'brc',t:'Cervecería Patagonia',m:['food','night'],s:'new',
+ d:'The lake-view beer hall on the Circuito Chico. Craft beer is Bariloche\u2019s other religion after chocolate.',
+ p:'Sunset slot is the one to get. In town, Manush is the local favorite for beer and picadas.'},
+{c:'brc',t:'Fondue night',m:['food','night'],s:'new',
+ d:'Alpine winter food fits the setting: cheese fondue, raclette, smoked venison.',
+ p:'Familia Weiss in town, or El Casco for the upscale version. Book on weekend nights.'},
+{c:'brc',t:'Husky sledding + snow park',m:['outdoors'],s:'new',
+ d:'The non-ski snow day: dog sledding, tubing and snowmobiles up at the snow parks toward Cerro Catedral.',
+ p:'Piedras Blancas and Bosque de los Elfos are the usual operators. Book a day ahead in peak season.'},
+{c:'brc',t:'Parrilla at Alto el Fuego',m:['food'],s:'new',
+ d:'Tiny, locally loved steakhouse, the answer to where do people here actually eat beef.',
+ p:'Handful of tables, reserve or arrive at opening. Bife de chorizo and provoleta.'},
+
+// ---------- MENDOZA ----------
+{c:'mdz',t:'Sunset horseback ride + BBQ',m:['outdoors','night'],s:'list',
+ d:'Ride into the foothills at golden hour, then asado and wine with gauchos.',
+ p:'Winter sunsets run ~18:45, so pickups are mid-afternoon. Dress in layers, it drops fast after dark.'},
+{c:'mdz',t:'Winery bike tour in Maipú',m:['outdoors','food'],s:'list',
+ d:'Self-paced pedaling between wineries with Sherpa Bikes or Wine and Ride.',
+ p:'Reserve tastings anyway, walk-ins get turned away. Flat roads, 3 wineries is the realistic max.'},
+{c:'mdz',t:'Termas de Cacheuta',m:['slow','daytrip'],s:'list',
+ d:'Thermal pools terraced into a mountain canyon. Outdoor hot water in cold air is the winter version of this done right.',
+ p:'Book the hotel spa day with lunch rather than the public water park side. ~1h from the city.'},
+{c:'mdz',t:'Uco Valley wine day',m:['daytrip','food'],s:'new',
+ d:'The missing tier above Maipú: high-altitude estates with the Andes filling the horizon. Zuccardi Piedra Infinita or Salentein.',
+ p:'Needs a driver or tour, ~1.5h out. Book the winery lunch, it is the main event.'},
+{c:'mdz',t:'Long lunch at Casa Vigil (El Enemigo)',m:['food'],s:'new',
+ d:'Winemaker Alejandro Vigil\u2019s house-restaurant, Dante-themed, multi-course pairing. Mendoza\u2019s hardest table.',
+ p:'Book weeks ahead. If full, Fogón or Riccitelli Bistró are strong plan Bs.'},
+{c:'mdz',t:'High Andes road: Uspallata to Puente del Inca',m:['daytrip','outdoors'],s:'new',
+ d:'The route toward Chile: Potrerillos reservoir, the natural bridge at Puente del Inca, Aconcagua viewpoint (6,961m).',
+ p:'Full-day tour or careful self-drive. In July check road status and carry chains, it closes in storms.'},
+{c:'mdz',t:'Parque San Martín + Cerro de la Gloria',m:['outdoors','slow'],s:'new',
+ d:'A 400-hectare city park ending in a hilltop monument with the whole city and Andes wall in view.',
+ p:'Free. Rent a city bike or take a taxi up and walk down.'},
+{c:'mdz',t:'Mercado Central + Peatonal Sarmiento',m:['food','shop','slow'],s:'new',
+ d:'The city itself, easy mode: market stalls for cheese and olives, then the pedestrian strip and Plaza Independencia.',
+ p:'Note the siesta, shops close roughly 13:30 to 17:00. Plan the market for the morning.'},
+{c:'mdz',t:'Olive oil + chocolate tastings, Maipú',m:['food'],s:'new',
+ d:'The other side of Maipú farming: olive presses and small chocolate and liqueur producers between the wineries.',
+ p:'Slots naturally into the bike tour route. Entre Olivos and Pasrai are the usual stops.'},
+{c:'mdz',t:'Dinner at Fuente y Fonda or Azafrán',m:['food','night'],s:'new',
+ d:'Fuente y Fonda serves family-style Argentine classics in portions for two, Azafrán is the refined wine-cellar option.',
+ p:'Both book out on weekends. Fuente y Fonda\u2019s milanesa for two is genuinely for three.'},
+{c:'mdz',t:'Rafting in Potrerillos',m:['outdoors'],s:'new',
+ d:'The Mendoza river runs lower in winter but trips still go out, wetsuits provided.',
+ p:'Grade II to III in winter, tamer than summer. Combine with the high Andes road, same direction.'},
+
+// ---------- SANTIAGO ----------
+{c:'scl',t:'Climb Cerro Santa Lucía',m:['outdoors','slow'],s:'list',
+ d:'Landscaped hill in the center, fountains and stairways up to a small summit fort.',
+ p:'Free, 30 to 45 min. Closes around sunset. Good first-day orientation stop.'},
+{c:'scl',t:'Barrio Italia',m:['shop','slow','food'],s:'list',
+ d:'Your Palermo comparison holds: antique warehouses, design shops and cafés in old townhouses.',
+ p:'Best on Saturday afternoon. Ambrosía Bistró or a picada at a wine bar for lunch.'},
+{c:'scl',t:'Lastarria',m:['culture','slow'],s:'list',
+ d:'Cobblestones, weekend flea market, old books, and two museums within two blocks.',
+ p:'The weekend book and antiques stalls run along José Victorino Lastarria street. Ice cream at Emporio La Rosa.'},
+{c:'scl',t:'Ñuñoa',m:['slow'],s:'list',
+ d:'Residential calm, plazas and local restaurant life around Plaza Ñuñoa. Zero tourists.',
+ p:'Best in the evening around the plaza. More a live-like-a-local half day than a sight.'},
+{c:'scl',t:'Cerro San Cristóbal funicular',m:['outdoors'],s:'new',
+ d:'The big city hill: 1925 funicular up, Virgin statue and a full Andes panorama on top. The obvious gap in your list.',
+ p:'Go after rain when the smog clears. Try mote con huesillo at the summit. Cable car connects to Providencia.'},
+{c:'scl',t:'Sky Costanera',m:['slow','culture'],s:'new',
+ d:'The tallest tower in Latin America (300m). At sunset the Andes turn pink over the whole city.',
+ p:'Only worth it on a clear day, check visibility first. Book the sunset slot online.'},
+{c:'scl',t:'Mercado Central + La Vega',m:['food'],s:'new',
+ d:'Seafood lunch under the market\u2019s iron roof, then the real produce chaos of La Vega across the river.',
+ p:'Skip the pushy center-aisle restaurants, eat at the small edge stalls. Machas a la parmesana and caldillo de congrio.'},
+{c:'scl',t:'Museo Chileno de Arte Precolombino',m:['culture','slow'],s:'new',
+ d:'Compact and world-class: 3,000 years of pre-Columbian art, beautifully lit. The best indoor hours in the city.',
+ p:'1.5h. Closed Mondays. Two blocks from Plaza de Armas.'},
+{c:'scl',t:'Museo de la Memoria',m:['culture'],s:'new',
+ d:'The Pinochet-era memorial museum. Heavy, essential context for the country you are traveling through.',
+ p:'Free, closed Mondays. English audio guide recommended, allow 2h.'},
+{c:'scl',t:'La Chascona (Neruda\u2019s house)',m:['culture','slow'],s:'new',
+ d:'Pablo Neruda\u2019s eccentric Bellavista house, built like a ship for his secret lover.',
+ p:'Audio-guide entry, ~1h. Combine with Bellavista murals and Patio Bellavista for lunch.'},
+{c:'scl',t:'Ski day: Valle Nevado or El Colorado',m:['daytrip','outdoors'],s:'new',
+ d:'You are in Santiago in peak Andes ski season, and the resorts are 1.5h from downtown. Second ski hit after Bariloche.',
+ p:'Ski Total buses from Las Condes, rental included options. The switchback road up is an experience itself.'},
+{c:'scl',t:'Cajón del Maipo + Embalse el Yeso',m:['daytrip','outdoors'],s:'new',
+ d:'Mountain canyon southeast of the city, ending at a turquoise reservoir at 2,500m ringed by snow.',
+ p:'Full-day tour is easiest in winter, road access varies with snow. Bring sunglasses, the glare is serious.'},
+{c:'scl',t:'Valparaíso day trip',m:['daytrip','culture'],s:'new',
+ d:'UNESCO port city of hills, funiculars and murals, 1.5h away. Chile\u2019s most photogenic day.',
+ p:'Frequent buses from Pajaritos terminal. Stick to Cerros Alegre and Concepción, keep cameras close elsewhere.'},
+{c:'scl',t:'Winery: Concha y Toro or Undurraga',m:['daytrip','food'],s:'new',
+ d:'The Casillero del Diablo cellar tour is the classic, reachable by metro plus a short ride.',
+ p:'Book the tour with tasting online. Half a day, easy to pair with a Ñuñoa evening.'},
+{c:'scl',t:'Terremoto night in Bellavista',m:['night','food'],s:'new',
+ d:'The terremoto (pipeño wine, pineapple ice cream, bitters) at La Piojera is a rite of passage. Bellavista carries the night from there.',
+ p:'One terremoto is a suggestion, two is a decision. La Piojera is rough-edged and famous for it, go early evening.'},
+{c:'scl',t:'Completos + empanada crawl',m:['food'],s:'new',
+ d:'Chilean fast food done properly: completo italiano (avocado, tomato, mayo) and baked empanadas de pino.',
+ p:'Fuente Alemana for the lomito and completos, any horno de barro bakery for empanadas.'},
+
+// ---------- PUERTO NATALES ----------
+{c:'pnt',t:'Base Torres guided winter hike',m:['outdoors'],s:'list',
+ d:'The hike to the towers\u2019 viewpoint runs in winter, but only with a certified guide, and the frozen lagoon under the granite is worth the rule.',
+ p:'~8h round trip with ~8h of daylight, so starts are early. Microspikes usually provided. Book before arriving, winter capacity is small.'},
+{c:'pnt',t:'Torres del Paine full-day scenic tour',m:['daytrip','outdoors'],s:'new',
+ d:'The no-guide-needed way to see the park: Salto Grande waterfall, Lago Grey icebergs, Pehoé viewpoints, guanacos and condors en route.',
+ p:'Winter bonus: the light stays low and golden most of the day, and pumas are seen more often. Full day from town.'},
+{c:'pnt',t:'Balmaceda + Serrano glaciers boat',m:['daytrip'],s:'new',
+ d:'Boat up Última Esperanza fjord from the town dock to two glaciers, sea lions and cormorant colonies on the way.',
+ p:'Runs through winter, weather permitting. Whisky served over glacier ice on the return leg. Dress for the open deck.'},
+{c:'pnt',t:'Milodón Cave',m:['slow','culture'],s:'new',
+ d:'The cave where remains of a giant prehistoric ground sloth were found in 1895. Short walks, big geology.',
+ p:'30 min from town, easy paths, works as a half day or en route to the park. Life-size mylodon statue for the photo.'},
+{c:'pnt',t:'King crab dinner',m:['food','night'],s:'new',
+ d:'Centolla (Patagonian king crab) is the regional dish, and Puerto Natales is the place to order it whole.',
+ p:'Afrigonia (Chilean-Zambian fusion, oddly brilliant) or La Aldea. Book, the town is small and kitchens fill.'},
+{c:'pnt',t:'Baguales brewery night',m:['night','food'],s:'new',
+ d:'Craft brewery and burger bar on the plaza, the après-hike institution.',
+ p:'Also try Cerveza Austral, brewed in Patagonia since 1896. Kitchens close earlier in winter, eat by 21:00.'},
+{c:'pnt',t:'Waterfront walk on Seno Última Esperanza',m:['slow','outdoors'],s:'new',
+ d:'Black-necked swans, cormorants and the fjord turning pink at sunrise, which in July politely waits until ~9am.',
+ p:'Free, flat, ideal for a recovery morning. The old pier is the photo everyone leaves with. Good easy birdwatching.'},
+{c:'pnt',t:'Grey Glacier navigation',m:['daytrip'],s:'new',
+ d:'Boat across Lago Grey to the glacier face, sailing past stranded blue icebergs.',
+ p:'Winter sailings are weather-dependent and reduced, confirm 1 to 2 days ahead. Combine with the scenic tour route.'},
+
+// ---------- EL CALAFATE ----------
+{c:'clf',t:'Perito Moreno boardwalks',m:['outdoors','daytrip'],s:'list',
+ d:'A 5km glacier front, 70m high, that cracks and calves while you watch. The boardwalks stay open all winter and the crowds do not come.',
+ p:'~1.5h drive, park entry often cash-only. Afternoon has the best light on the face. Budget 3h on the walkways.'},
+{c:'clf',t:'Minitrekking on the ice',m:['outdoors'],s:'new',
+ d:'Crampons on, 1.5h walking on the glacier itself, whisky over millennial ice at the end.',
+ p:'Availability is seasonal in deep winter, confirm with Hielo y Aventura before you fly. Age and fitness limits apply.'},
+{c:'clf',t:'Glacier boat safari (Upsala + Spegazzini)',m:['daytrip'],s:'new',
+ d:'Full-day catamaran across Lago Argentino through iceberg fields to glaciers bigger than Perito Moreno.',
+ p:'Runs in winter with reduced frequency. The bluest icebergs of the trip are on this route.'},
+{c:'clf',t:'Glaciarium + GlacioBar',m:['culture','slow'],s:'new',
+ d:'A genuinely good ice museum explaining what you are looking at all week, plus a bar built of ice, gloves and capes provided.',
+ p:'Free shuttle from town. 2h total. The perfect bad-weather card in a town with few of them.'},
+{c:'clf',t:'Laguna Nimez bird reserve',m:['outdoors','slow'],s:'new',
+ d:'Flamingos, black-necked swans and upland geese on a lagoon 10 minutes\u2019 walk from the main street. Proper birdwatching, minimal logistics.',
+ p:'Small entry fee, self-guided loop ~1.5h, binoculars rentable. Winter still holds flamingos most days.'},
+{c:'clf',t:'Estancia Nibepo Aike',m:['daytrip','food'],s:'new',
+ d:'Working sheep estancia on the lake\u2019s south arm: lamb asado al palo, sheepdog demos, Patagonian ranch life.',
+ p:'Winter schedule is reduced, book the day-with-lunch program ahead. Combines views, food and culture in one hit.'},
+{c:'clf',t:'Calafate berry everything',m:['food','slow'],s:'new',
+ d:'The town\u2019s namesake berry: ice cream, calafate sour, jam. Legend says whoever eats it returns to Patagonia.',
+ p:'Heladería Acuarela on the main street, calafate sour as the pre-dinner drink anywhere.'},
+{c:'clf',t:'Dinner: Mi Rancho or La Zaina',m:['food','night'],s:'new',
+ d:'Mi Rancho is a tiny house serving the town\u2019s best cordero patagónico, La Zaina the relaxed bistro alternative.',
+ p:'Mi Rancho has two seatings and books out, reserve on arrival day. Lamb is the order in both.'},
+{c:'clf',t:'El Chaltén day trip',m:['daytrip','outdoors'],s:'new',
+ d:'3h each way to Argentina\u2019s trekking capital under Fitz Roy. In winter it is quiet, partly closed, and spectacular on a clear day.',
+ p:'Only worth it with a good forecast. Winter limits you to short walks and viewpoints, check trail status locally.'},
+];
+
+// ---------- state + render ----------
+let curCity = null, curMood = null;
+
+const $ = id => document.getElementById(id);
+const screens = {city:$('s-city'), mood:$('s-mood'), results:$('s-results')};
+function show(name){
+  Object.values(screens).forEach(s=>s.classList.remove('on'));
+  screens[name].classList.add('on');
+  window.scrollTo({top:0,behavior:'auto'});
+}
+function setAccent(cityKey){
+  const c = CITIES[cityKey];
+  document.documentElement.style.setProperty('--accent', c.color);
+  document.documentElement.style.setProperty('--accent-soft', c.soft);
+}
+
+// screen 1
+const grid = $('cityGrid');
+Object.entries(CITIES).forEach(([key,c])=>{
+  const n = ACTS.filter(a=>a.c===key).length;
+  const b = document.createElement('button');
+  b.className='city';
+  b.style.setProperty('--c', c.color);
+  b.innerHTML = `<div class="nm">${c.name}</div><div class="tag">${c.tag}</div><div class="desc">${c.desc}</div><span class="count">${n} options</span>`;
+  b.onclick = ()=>{ curCity=key; setAccent(key); buildMoods(); show('mood'); };
+  grid.appendChild(b);
+});
+
+// screen 2
+function buildMoods(){
+  $('moodEyebrow').textContent = `Step 2 of 2 · ${CITIES[curCity].name}`;
+  const mg = $('moodGrid'); mg.innerHTML='';
+  MOODS.forEach(m=>{
+    const n = ACTS.filter(a=>a.c===curCity && a.m.includes(m.id)).length;
+    if(!n) return;
+    const b=document.createElement('button');
+    b.className='mood';
+    b.innerHTML=`<span class="em">${m.em}</span>${m.label}`;
+    b.onclick=()=>{ curMood=m.id; renderResults(); };
+    mg.appendChild(b);
+  });
+}
+$('btnAll').onclick = ()=>{ curMood='all'; renderResults(); };
+$('btnSurprise').onclick = ()=>{ curMood='surprise'; renderResults(); };
+
+// screen 3
+function renderResults(){
+  const city = CITIES[curCity];
+  let pool = ACTS.filter(a=>a.c===curCity);
+  let title, eyebrow = city.name;
+
+  if(curMood==='all'){
+    title = 'Everything in ' + city.name;
+  } else if(curMood==='surprise'){
+    pool = [pool[Math.floor(Math.random()*pool.length)]];
+    title = 'Do this today.';
+    eyebrow = city.name + ' · the compass has spoken';
+  } else {
+    const m = MOODS.find(x=>x.id===curMood);
+    pool = pool.filter(a=>a.m.includes(curMood));
+    title = m.label + ' in ' + city.name;
+  }
+
+  // your-list items first, then new ideas
+  if(curMood!=='surprise') pool = [...pool].sort((a,b)=> (a.s===b.s)?0 : (a.s==='list'? -1:1));
+
+  $('resEyebrow').textContent = eyebrow;
+  $('resTitle').textContent = title;
+  const note = $('cityNote');
+  note.hidden = !(curMood==='all');
+  if(curMood==='all') note.textContent = city.note;
+
+  $('resCount').textContent = pool.length===1 ? '1 option' : pool.length + ' options';
+
+  const list = $('actList'); list.innerHTML='';
+  if(!pool.length){
+    list.innerHTML = '<div class="empty">Nothing matches that here. Try another mood.</div>';
+  }
+  pool.forEach(a=>{
+    const el=document.createElement('div');
+    el.className='act';
+    el.innerHTML = `
+      <div class="top">
+        <h3>${a.t}</h3>
+      </div>
+      <div class="desc">${a.d}</div>
+      <div class="tip">${a.p}</div>`;
+    list.appendChild(el);
+  });
+  show('results');
+}
+
+// nav
+$('backToCity').onclick = ()=>show('city');
+$('backToCity2').onclick = ()=>show('city');
+$('backToMood').onclick = ()=>show('mood');
+</script>
+</body>
+</html>
